@@ -1,0 +1,15 @@
+{
+  "name": "pagesend",
+  "description": "Install the PageSend publishing plugin for Claude Code.",
+  "owner": {
+    "name": "PageSend",
+    "url": "https://pagesend.to"
+  },
+  "plugins": [
+    {
+      "name": "pagesend",
+      "source": "./",
+      "description": "Publish reports, dashboards, and static apps to PageSend. Update them at the same link."
+    }
+  ]
+}

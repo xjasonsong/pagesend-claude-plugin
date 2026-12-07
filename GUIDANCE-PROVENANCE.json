@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/cathrynlavery/diagram-design",
+  "commit": "f6db0decea96de66b901331a0f79a8d4b147ebae",
+  "license": "MIT",
+  "studied": [
+    "skills/diagram-design/SKILL.md",
+    "skills/diagram-design/references/style-guide.md",
+    "skills/diagram-design/references/output-spec.md"
+  ],
+  "use": "Methodological reference for choosing a content representation, making hierarchy and complexity explicit, progressive disclosure, and checking output quality. pagesend guidance is written for customer-overridable defaults across content types.",
+  "excluded": "No upstream complete skill, templates, icon sets, font assets, scripts, profile storage, mandatory brand onboarding or installation commands are included.",
+  "notice": "THIRD_PARTY_NOTICES.md"
+}
