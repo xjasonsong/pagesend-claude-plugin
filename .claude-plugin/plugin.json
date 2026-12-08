@@ -1,7 +1,7 @@
 {
   "name": "pagesend",
   "displayName": "PageSend",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "description": "Publish reports, dashboards, and static apps to PageSend. Update them at the same link.",
   "author": {
     "name": "PageSend",

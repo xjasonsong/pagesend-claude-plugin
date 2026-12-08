@@ -25,6 +25,6 @@ Select the PageSend connector, sign in, and choose your workspace. The default c
 
 The marketplace edition uses the HTTPS connector at `https://pagesend.to/mcp`. It sends selected page content and publication metadata, and it can retrieve published files you have access to. It publishes self-contained HTML up to 64 KiB directly. For larger pages, ZIP files, or separate assets, use the [PageSend web uploader](https://pagesend.to/app/new). For an update, open the existing page in your library and upload its new version.
 
-The [full Claude Code release](https://github.com/xjasonsong/pagesend-claude-plugin/releases/tag/v0.4.5) includes a local Python uploader for larger bundles on macOS and Linux.
+The [full Claude Code release](https://github.com/xjasonsong/pagesend-claude-plugin/releases/download/v0.4.6/pagesend-claude-code-0.4.6.zip) includes a local Python uploader for larger bundles on macOS and Linux.
 
 [Documentation](https://pagesend.to/docs/connect) · [Terms](https://pagesend.to/terms) · [Privacy](https://pagesend.to/terms#privacy) · [Support](https://pagesend.to/support)

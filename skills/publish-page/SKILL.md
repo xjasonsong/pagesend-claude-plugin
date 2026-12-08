@@ -31,7 +31,7 @@ For actual inline HTML up to 64 KiB UTF8:
 
 ## HTML, ZIP and local output folders
 
-When the client has authorized local execution and access to the actual files, use [the upload helper](scripts/upload.py). Use the plugin's installed copy or retrieve the exact file via the skill manifest and resources/read. With fallback tools, call get_skill_resource with name `publish-page` and path `scripts/upload.py`. Before running a retrieved copy, save the exact bytes outside the upload, verify their SHA-256 against the skill manifest, and respect the client's approval policy. If the client cannot retrieve, verify or run it, use browser upload. The helper needs Python 3.12+ on macOS/Linux. Quote the absolute helper path and each source path. Windows without no-follow directory descriptors fails closed. Do not install global software automatically.
+Use the [bundled upload helper](scripts/upload.py) only when the client has the installed copy, permission to execute it, and access to the files the user selected. It requires Python 3.12 or later on macOS or Linux. Quote the absolute path to the installed helper and each source path. When these requirements are unavailable, direct the user to [upload the finished files in PageSend](https://pagesend.to/app/new). Local paths and external download links are not supported as remote upload inputs.
 
 Detect an existing finished output directory such as dist, build or out by reading it. Never silently run a package script to create output. If no supported output exists, explain the needed static export; a local build needs the client's applicable permission policy. Never send a laptop path to the remote server as if it could read that path.
 
@@ -46,18 +46,12 @@ The helper commands use JSON stdin for tool results and emit bounded JSON:
 5. `request --snapshot ID finalize` emits finalize_upload arguments. Call it, then feed its successful Ready result to `ready --snapshot ID`.
 6. `request --snapshot ID publish` emits publish_artifact/update_artifact with the captured preconditions and durable keys. Call it, then feed the successful result to `published --snapshot ID --config CONFIG` to update the binding.
 
-Pass global `--state-dir PRIVATE_DIR` before the subcommand when needed. The helper's production origin is fixed to https://pagesend.to; loopback overrides are for explicit local tests only. Server validation remains authoritative. The helper performs no OAuth, build, install or runtime-data operation.
+Pass `--state-dir PRIVATE_DIR` before the subcommand to select the private snapshot directory. The helper transfers file bytes to PageSend. The service validates the upload, and the authenticated MCP connection handles publication.
 
 ## Failures and retries
 
 A tool result is successful only when its structured envelope has ok:true. Preserve operation keys and payloads for retry. A failed transfer/finalization never changes the active publication. On a lost acknowledgment, inspect get_upload and reuse the same command; do not invent a success. If the current connection/session ceiling changed or the upload expired, cancel when permitted and prepare a new snapshot/key for the same artifact.
 
-On412, show the conflict and current metadata. Do not silently replace the captured head or overwrite another publication. Resolve the user's intended version first, then start a new attempt. On401/revocation, reconnect through the client and review workspace/scopes again; never recover tokens from browser profiles or files.
+On HTTP 412, show the conflict and current metadata. Do not silently replace the captured head or overwrite another publication. Resolve the user's intended version first, then start a new attempt. On HTTP 401 or after revocation, reconnect through the client and review workspace/scopes again; never recover tokens from browser profiles or files.
 
 Restore an unpurged deleted artifact only through restore_artifact with its current metadata timestamp and explicit owner/manage authority. File rollback uses a historical Ready revision with a new publication CAS. Neither operation resets runtime records.
-
-## ChatGPT files and unsupported imports
-
-Small inline HTML is supported by the tools above. A file at /mnt/data or on a laptop is not remotely accessible merely because the agent can name it. Use the local helper only where actual execution and the source bytes are available and authorized. Remote provider download URLs are disabled pending an approved host/provenance policy; do not fetch arbitrary download_url values or invent an importer. For larger attachments without a supported execution path, offer browser upload and state the limitation clearly.
-
-Actual Claude Code/ChatGPT compatibility, staging discovery/email and public listing remain separate verification gates. Do not claim installation, listing, live publication or a successful external-client test unless observed.
