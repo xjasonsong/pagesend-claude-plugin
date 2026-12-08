@@ -1,0 +1,21 @@
+{
+  "name": "pagesend",
+  "displayName": "PageSend",
+  "version": "0.4.6",
+  "description": "Publish reports, dashboards, and static apps to PageSend. Update them at the same link.",
+  "author": {
+    "name": "PageSend",
+    "url": "https://pagesend.to"
+  },
+  "homepage": "https://pagesend.to",
+  "repository": "https://github.com/xjasonsong/pagesend-claude-plugin",
+  "license": "LicenseRef-Proprietary",
+  "privacyPolicyUrl": "https://pagesend.to/terms#privacy",
+  "mcpServers": "./.mcp.json",
+  "keywords": [
+    "publishing",
+    "reports",
+    "dashboards",
+    "static-sites"
+  ]
+}

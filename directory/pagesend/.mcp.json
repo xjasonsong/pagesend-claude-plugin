@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "pagesend": {
+      "type": "http",
+      "url": "https://pagesend.to/mcp",
+      "oauth": {
+        "scopes": "artifact:read artifact:publish offline_access"
+      }
+    }
+  }
+}
