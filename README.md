@@ -1,29 +1,30 @@
 # PageSend for Claude
 
-Turn a report, dashboard, or small interactive app into a page you can share. Ask Claude to publish it privately in your PageSend workspace. When you need to change it, give Claude the page link and ask for an update. The link, audience, and saved records carry over.
+Turn project notes into a report, a dashboard, or a small interactive app. Publish it privately in your PageSend workspace, then give Claude its link whenever you want to make a change. Updates keep the same link, audience, and saved records.
 
-## Connect in Claude Code
+## Install in Claude
 
-Run this command inside Claude Code using an account with access to the plugin repository.
+In **Plugins**, choose **Add → Add marketplace → Add from a repository** and enter `xjasonsong/pagesend-claude-plugin`. Sync the marketplace, then add PageSend. You can also choose **Add → Upload plugin** and select the [PageSend plugin file](https://github.com/xjasonsong/pagesend-claude-plugin/releases/download/claude-directory-v0.4.6/pagesend-0.4.6.plugin).
+
+In Claude Code, run the two commands below.
 
 ```text
-/plugin install pagesend --marketplace xjasonsong/pagesend-claude-plugin
+/plugin marketplace add xjasonsong/pagesend-claude-plugin
+/plugin install pagesend@pagesend
 ```
 
-Open `/mcp`, select PageSend, and sign in through your browser. Choose your workspace and review the permissions. The plugin requests permission to read and publish pages. You can also choose to stay connected between sessions. Manage or revoke a connection from your [PageSend account](https://pagesend.to/app/connections).
+Select the PageSend connector, sign in, and choose your workspace. The default connection can read and publish pages. Sharing a page more widely or managing saved data requires additional permissions. You can revoke the connection in [PageSend account settings](https://pagesend.to/app/connections).
 
 ## Try it
 
 - “Turn these project notes into a one-page report. Show me a draft.”
-- “Publish this finished report privately and give me the link.”
-- “Update the timeline on this PageSend page. Keep its link and audience.”
+- “Publish the finished report privately and give me the link.”
+- “Update the milestones on this PageSend page. Keep its link and audience.”
 
-For an app with saved data, choose whether each viewer gets personal records, a group shares records, or a form accepts submissions. Configuring collections requires additional management permission. Changing a page’s audience also requires separate permission and your explicit request.
+## Publishing files
 
-## What the plugin sends and runs
+The marketplace edition uses the HTTPS connector at `https://pagesend.to/mcp`. It sends selected page content and publication metadata, and it can retrieve published files you have access to. It publishes self-contained HTML up to 64 KiB directly. For larger pages, ZIP files, or separate assets, use the [PageSend web uploader](https://pagesend.to/app/new). For an update, open the existing page in your library and upload its new version.
 
-The plugin connects to the PageSend MCP server at `https://pagesend.to/mcp`. For a new publication, it sends page metadata and the finished files you select. To edit a page by link, it can retrieve the published files your connection is allowed to read. Small HTML pages up to 64 KiB can go directly through MCP.
+The [full Claude Code release](https://github.com/xjasonsong/pagesend-claude-plugin/releases/tag/v0.4.5) includes a local Python uploader for larger bundles on macOS and Linux.
 
-For larger files in Claude Code, the bundled Python helper reads the selected HTML, ZIP, or static output folder, checks the files, and sends the snapshot to PageSend using a short-lived upload URL. It needs Python 3.12 or later on macOS or Linux. Snapshot files and retry information stay in a local directory outside the upload. You can also upload finished files in your browser. PageSend hosts the finished output. Any project build runs in your own environment.
-
-[Publishing guide](https://pagesend.to/docs/publish-from-claude-code) · [Privacy](https://pagesend.to/terms#privacy) · [Terms](https://pagesend.to/terms) · [Support](https://pagesend.to/support)
+[Documentation](https://pagesend.to/docs/connect) · [Terms](https://pagesend.to/terms) · [Privacy](https://pagesend.to/terms#privacy) · [Support](https://pagesend.to/support)
