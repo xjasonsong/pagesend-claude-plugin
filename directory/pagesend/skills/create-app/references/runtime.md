@@ -1,6 +1,6 @@
 # Static app runtime
 
-Use the PageSend bridge injected into the isolated app frame. Wait for `pagesend.ready` before data or navigation. Package relative assets with the app. Follow the [collection permissions guide](data-access.md) before implementing persistence.
+Use the pagesend bridge injected into the isolated app frame. Wait for `pagesend.ready` before data or navigation. Package relative assets with the app. Follow the [collection permissions guide](data-access.md) before implementing persistence.
 
 ## Read and query
 
@@ -17,7 +17,7 @@ Use `pagesend.data.query` with the collection name and an options object. The re
 | limit | Total maximum records across the query. |
 | cursor | The continuation from the preceding page. |
 
-String and number filters support `eq`, `ne`, `gt`, `ge`, `lt` and `le`. Boolean and null filters support `eq` and `ne`. Use a page size of three and a descending timestamp field for a recent activity panel. Start a separate paginated query for a history view. PageSend applies current Read permissions before returning matching records. Show permission and network errors separately from an empty result.
+String and number filters support `eq`, `ne`, `gt`, `ge`, `lt` and `le`. Boolean and null filters support `eq` and `ne`. Use a page size of three and a descending timestamp field for a recent activity panel. Start a separate paginated query for a history view. pagesend applies current Read permissions before returning matching records. Show permission and network errors separately from an empty result.
 
 The authenticated `query_records` MCP tool takes an artifact ID, collection and the same query options. It requires both `data:read` and collection Read.
 
@@ -25,7 +25,7 @@ The authenticated `query_records` MCP tool takes an artifact ID, collection and 
 
 `pagesend.data.submit` takes the collection, record value, schema version and an optional retry key. Prefer it for new shared records. Its receipt contains the server-generated record key. A private form can accept submissions without allowing the visitor to read them.
 
-`pagesend.data.put` takes the collection, key, value, ETag, schema version and an optional retry key. Use a null ETag for authorized keyed creation. Shared keyed creation also requires unconditional shared Read. When PageSend returns `SERVER_KEY_REQUIRED`, use server-keyed submission. For edits, supply the current record ETag. Use the returned ETag and schema version for later edits. The returned record may be null when the writer lacks Read.
+`pagesend.data.put` takes the collection, key, value, ETag, schema version and an optional retry key. Use a null ETag for authorized keyed creation. Shared keyed creation also requires unconditional shared Read. When pagesend returns `SERVER_KEY_REQUIRED`, use server-keyed submission. For edits, supply the current record ETag. Use the returned ETag and schema version for later edits. The returned record may be null when the writer lacks Read.
 
 `pagesend.data.remove` takes the collection, key, current ETag and an optional retry key. It requires Delete. An acknowledged retry applies to the original record generation.
 

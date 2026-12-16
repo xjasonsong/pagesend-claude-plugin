@@ -1,15 +1,15 @@
 {
   "name": "pagesend",
-  "description": "Publish and update pages from Claude with PageSend.",
+  "description": "Publish and update pages from Claude with pagesend.",
   "owner": {
-    "name": "PageSend",
+    "name": "pagesend",
     "url": "https://pagesend.to"
   },
   "plugins": [
     {
       "name": "pagesend",
       "source": "./directory/pagesend",
-      "description": "Publish reports, dashboards, and static apps to PageSend. Update them at the same link."
+      "description": "Publish reports, dashboards, and static apps to pagesend. Update them at the same link."
     }
   ]
 }

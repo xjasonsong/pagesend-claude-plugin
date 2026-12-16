@@ -1,6 +1,6 @@
 # Collection permissions
 
-Page visibility, collection permissions and the agent's OAuth permissions are independent. PageSend verifies the current page, viewer and collection on every record operation.
+Page visibility, collection permissions and the agent's OAuth permissions are independent. pagesend verifies the current page, viewer and collection on every record operation.
 
 ## Configure a collection
 

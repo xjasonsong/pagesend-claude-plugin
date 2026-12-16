@@ -1,15 +1,16 @@
 {
   "name": "pagesend",
-  "displayName": "PageSend",
-  "version": "0.4.8",
-  "description": "Publish reports, dashboards, and static apps to PageSend. Update them at the same link.",
+  "displayName": "pagesend",
+  "version": "0.4.9",
+  "description": "Publish reports, dashboards, and static apps to pagesend. Update them at the same link.",
   "author": {
-    "name": "PageSend",
+    "name": "pagesend",
     "url": "https://pagesend.to"
   },
   "homepage": "https://pagesend.to",
   "repository": "https://github.com/xjasonsong/pagesend-claude-plugin",
   "license": "LicenseRef-Proprietary",
+  "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://pagesend.to/terms#privacy",
   "keywords": [
     "publishing",

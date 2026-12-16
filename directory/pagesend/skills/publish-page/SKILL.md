@@ -31,7 +31,7 @@ For actual inline HTML up to 64 KiB UTF8:
 
 ## Larger pages and bundles
 
-Publish a single self-contained HTML page up to 64 KiB with the inline tools in the bundled publish-page skill. For larger HTML files, ZIPs, or pages with separate assets, give the user the finished files and direct them to upload in PageSend. For an update, open the existing page in the library and upload a new version there to preserve its link and audience. Report success only after PageSend confirms publication.
+Publish a single self-contained HTML page up to 64 KiB with the inline tools in the bundled publish-page skill. For larger HTML files, ZIPs, or pages with separate assets, give the user the finished files and direct them to upload in pagesend. For an update, open the existing page in the library and upload a new version there to preserve its link and audience. Report success only after pagesend confirms publication.
 
 ## Failures and retries
 
