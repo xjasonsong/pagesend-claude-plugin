@@ -17,7 +17,7 @@ For a new app, create_artifact creates its private stable identity before collec
 
 ## Set up persistence only when requested
 
-If the publishing connection lacks `artifact:manage`, use the connect-pagesend skill to request the optional permission through the client's OAuth flow. Resume with the same artifact after the owner approves the workspace grant.
+If the active grant lacks `artifact:manage`, either collection preflight returns `INSUFFICIENT_SCOPE` for that scope, or an older server returns `NOT_FOUND` on a readable page, use the **Recover collection access** steps in the connect-pagesend skill. They help confirm the workspace grant and request the management scope when it is missing. Continue with the same artifact after the two preflight reads succeed under the active connection.
 
 1. With artifact:manage, call get_data_capabilities for the artifact and require enabled:true and supported permissionsVersion:2. Then use list_collections (limit up to10, following nextCursor) to inspect existing definitions/status. Metadata is not record access. An older server is usable only when its supported behavior is genuinely equivalent; otherwise explain the unsupported capability.
 2. Select a returned preset: Personal notes, Team workspace, Private response form, or Public feedback board. Custom shared collections default to owner-only actions. Explain the effective Read/Add/Edit/Delete rules briefly. Read [data access](references/data-access.md) for all six audiences, creator sign-in, personal/receipt-only scope restrictions and separate public/private collections.
@@ -34,4 +34,4 @@ Use the pagesend bridge described in [runtime](references/runtime.md). Bind view
 
 Check the actual happy path and meaningful failure/recovery states using synthetic data where authorized. Review narrow and wide layouts, labels, keyboard operation and readable feedback. Distinguish actual browser/runtime checks from source inspection. Follow the publish-page skill for real bytes, validation and explicit publication. Data initialization and file readiness do not make the app live.
 
-Publish a single self-contained HTML page up to 64 KiB with the inline tools in the bundled publish-page skill. For larger HTML files, ZIPs, or pages with separate assets, give the user the finished files and direct them to [upload in PageSend](https://pagesend.to/app/new). For an update, open the existing page in the library and upload a new version there to preserve its link and audience. Report success only after PageSend confirms publication.
+Publish a single self-contained HTML page up to 64 KiB with the inline tools in the bundled publish-page skill. For larger HTML files, ZIPs, or pages with separate assets, give the user the finished files and direct them to upload in PageSend. For an update, open the existing page in the library and upload a new version there to preserve its link and audience. Report success only after PageSend confirms publication.

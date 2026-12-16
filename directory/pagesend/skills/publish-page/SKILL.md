@@ -31,11 +31,13 @@ For actual inline HTML up to 64 KiB UTF8:
 
 ## Larger pages and bundles
 
-Publish a single self-contained HTML page up to 64 KiB with the inline tools in the bundled publish-page skill. For larger HTML files, ZIPs, or pages with separate assets, give the user the finished files and direct them to [upload in PageSend](https://pagesend.to/app/new). For an update, open the existing page in the library and upload a new version there to preserve its link and audience. Report success only after PageSend confirms publication.
+Publish a single self-contained HTML page up to 64 KiB with the inline tools in the bundled publish-page skill. For larger HTML files, ZIPs, or pages with separate assets, give the user the finished files and direct them to upload in PageSend. For an update, open the existing page in the library and upload a new version there to preserve its link and audience. Report success only after PageSend confirms publication.
 
 ## Failures and retries
 
 A tool result is successful only when its structured envelope has ok:true. Preserve operation keys and payloads for retry. A failed transfer/finalization never changes the active publication. On a lost acknowledgment, inspect get_upload and reuse the same command; do not invent a success. If the current connection/session ceiling changed or the upload expired, cancel when permitted and prepare a new snapshot/key for the same artifact.
+
+If an MCP tool returns `INSUFFICIENT_SCOPE`, use the connect-pagesend skill to review and request the permission named in `error.fields.scope` for the user's requested action. After reconnecting, verify access and refresh the publication preconditions before retrying the same page.
 
 On HTTP 412, show the conflict and current metadata. Do not silently replace the captured head or overwrite another publication. Resolve the user's intended version first, then start a new attempt. On HTTP 401 or after revocation, reconnect through the client and review workspace/scopes again; never recover tokens from browser profiles or files.
 

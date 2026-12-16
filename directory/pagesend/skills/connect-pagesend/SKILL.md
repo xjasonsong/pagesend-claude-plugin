@@ -1,23 +1,24 @@
 ---
 name: connect-pagesend
-description: Set up, reconnect or revoke a pagesend connection in an MCP client. Use to verify access and review its workspace and permissions.
+description: Connect, reconnect or revoke PageSend in Claude. Use when a user needs to verify workspace access or recover a missing permission.
 ---
-
-Use the PageSend connection configured by the plugin. For a direct MCP connection, the Streamable HTTP endpoint is `https://pagesend.to/mcp`. The client discovers the authorization server and registers through its OAuth flow.
 
 ## Connect a workspace
 
-1. Open the client's MCP connection settings and select PageSend. In Claude Code, use `/mcp`. The [connection guide](https://pagesend.to/docs/connect) has setup details for users connecting directly.
-2. In the browser, have the user verify the connecting app, sign in to PageSend and select their workspace. A display name alone does not establish a client's identity.
-3. Request `artifact:read` and `artifact:publish` for publishing. If the client requests `offline_access`, the user chooses whether to **Stay connected between sessions**.
-4. After approval, call `list_artifacts` for the selected workspace to verify access. A successful empty list is valid for a new workspace.
+Select PageSend in Claude's connector settings and continue in the browser. Have the user verify the connecting app, sign in and select the intended workspace. A display name alone does not establish a client's identity.
 
-## Additional permissions
+Publishing uses `artifact:read` and `artifact:publish`. If Claude requests `offline_access`, the user chooses whether to stay connected between sessions. After approval, call `list_artifacts` for the selected workspace. An empty list is valid for a new workspace.
 
-Request additional permissions only for an action the user asks for. Changing a page's audience requires `artifact:visibility`. Creating collections or managing their permissions requires `artifact:manage`. Explain that management also covers page settings, access and deletion. Runtime record access has its own scopes and collection rules.
+## Recover a missing permission
 
-For additional permissions, the client must request the scope during registration and authorization, and the owner must select the corresponding permission in browser consent. If the original registration omitted a required scope, start a fresh registration and authorization in the client. Refreshing a token preserves its existing scopes.
+`INSUFFICIENT_SCOPE` identifies the missing permission in `error.fields.scope`. Check the active grant under Connections in PageSend. For the action the user requested, request the indicated permission through Claude's browser consent when the client supports it. A refresh preserves existing permissions. Request new authorization if the client's existing registration omitted the permission.
+
+Audience changes require `artifact:visibility`. Collection setup and policy management require `artifact:manage`, which also covers page settings, access and deletion. Reading saved records separately requires `data:read` and collection Read. Request only the permissions required for the task.
+
+### Recover collection access
+
+Check the workspace and that the grant includes the management permission. For an older server that returns `NOT_FOUND`, check the same artifact with `get_artifact`. If that read fails, verify the page's identity, workspace and access. Use `get_data_capabilities` and `list_collections` for the original artifact after reconnecting. If Claude cannot request that scope, the page owner can manage the collection in the page's Data tab.
 
 ## Reconnect or revoke
 
-The user can review or revoke a connection in [PageSend account settings](https://pagesend.to/app/connections). If a grant expires or access is revoked, reconnect through the client's OAuth flow. If that fails, report the error shown by the client and keep credentials in client-managed storage. Never request tokens, cookies, secrets or a registered client ID in chat, or extract them from another application.
+Use Connections in PageSend to review or revoke a grant. If a grant expires or access is revoked, reconnect through Claude's browser consent. If that fails, report the error to the user. Leave sign-in material in the service's authorization flow.

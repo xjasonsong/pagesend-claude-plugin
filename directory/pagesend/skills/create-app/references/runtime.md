@@ -1,93 +1,38 @@
 # Static app runtime
 
-pagesend injects window.pagesend into its scripts-only isolated frame. Do not replace it or construct a parent message channel yourself. Await pagesend.ready before data or routing. Package relative assets; customer backend execution, arbitrary remote fetches, native form submission, browser History API routing, popups and service workers are unavailable.
+Use the PageSend bridge injected into the isolated app frame. Wait for `pagesend.ready` before data or navigation. Package relative assets with the app. Follow the [collection permissions guide](data-access.md) before implementing persistence.
 
-Before generating persistent behavior, follow the capability and collection setup in [data access](data-access.md). Version2 uses independent Read/Add/Edit/Delete permissions. The page never implements its own authorization or supplies an artifact, subject or creator identity.
+## Read and query
 
-## Read, add, edit and delete
+Use `pagesend.data.get` with the collection and record key to read one record. It returns a readable record or null.
 
-```js
-await pagesend.ready;
-const current = await pagesend.data.get("notes", "draft");
-// Retain the whole attempt unchanged if acknowledgment is lost.
-const attempt = {
-  value: { text: "Updated text" },
-  etag: current?.etag ?? null,
-  schemaVersion: current?.schemaVersion ?? 1,
-  retryKey: crypto.randomUUID()
-};
-const result = await pagesend.data.put(
-  "notes", "draft", attempt.value,
-  attempt.etag, attempt.schemaVersion, attempt.retryKey
-);
-// Acknowledged write: retain the ETag even when Read is not permitted.
-const etag = result.etag;
-const readableRecord = result.record; // DataRecord or null, never implied by Add/Edit.
-await pagesend.setSaveStatus(false);
-await pagesend.setReloadReadiness(true);
-```
+Use `pagesend.data.query` with the collection name and an options object. The result contains `items` and `nextCursor`. Each record includes its key, value, ETag and schema version. Use the same filter, projection, ordering and total limit when requesting the next page, together with the returned cursor. A null cursor ends pagination.
 
-get(collection,key) returns a readable DataRecord or null when absent. list(collection,{limit,cursor}) returns {items,nextCursor}; limits are1–50 and each item has key,value,etag,schemaVersion,createdAt,updatedAt. The server filters creator-only records before pagination. Preserve permission/network errors visibly; they are not an empty list. There is no SQL, arbitrary query/filter expression or client-selected viewer.
+| Option | Meaning |
+| --- | --- |
+| filter | A declared `field`, comparison `op` and typed `value`. Use an `args` list for `and` or `or` groups. |
+| select | Declared fields to include in the result. |
+| orderBy | Up to two declared numeric fields with asc or desc direction. |
+| pageSize | One to 50 records per page. |
+| limit | Total maximum records across the query. |
+| cursor | The continuation from the preceding page. |
 
-put(collection,key,value,etag,schemaVersion,retryKey) requires Add when etag is null and creates only if absent. Personal viewer keyed creation uses its isolated viewer namespace. New keyed shared creation additionally requires unconditional shared Read and matching data:read authority; creator-dependent Read is not enough. Without that authority, SERVER_KEY_REQUIRED is returned before checking whether the supplied key exists. Prefer submit for new shared records; do not try other keys or broaden Read to bypass this result. A non-null current ETag requires Edit and updates only the existing record. It returns {receipt,etag,schemaVersion,record}. record is null without current Read permission; successful writing is not evidence of reading. Keep the returned ETag/schemaVersion for subsequent conditional writes. remove(collection,key,etag,retryKey) requires Delete and returns {deleted:true,key}. Stale ETags conflict; never silently fetch a fresh ETag and overwrite the user's or another person's work. put's sixth argument and remove's fourth argument are optional bounded retry keys with the same grammar as submit. Keep the same key, ETag and payload for an uncertain retry; generate a new key for a new edit or deletion. All keys are scoped to the current render, artifact, collection and operation, never a caller-selected identity. A successful delete retry acknowledges that original generation and must not delete a replacement record.
+String and number filters support `eq`, `ne`, `gt`, `ge`, `lt` and `le`. Boolean and null filters support `eq` and `ne`. Use a page size of three and a descending timestamp field for a recent activity panel. Start a separate paginated query for a history view. PageSend applies current Read permissions before returning matching records. Show permission and network errors separately from an empty result.
 
-Anyone permissions can separately allow anonymous get/list, put creation, put editing and remove through the current live public-page render. A public page or anonymous Add never implies Edit/Delete. Creator requires sign-in, and anonymous visitors cannot claim ownership or use attachment operations. Previews never write. Every request and replay checks the current page, render and collection policy; changing access or disabling the feature can revoke a formerly allowed action.
+The authenticated `query_records` MCP tool takes an artifact ID, collection and the same query options. It requires both `data:read` and collection Read.
 
-## New shared records
+## Add, edit and delete
 
-Use submit as the standard creation path for shared collections, including private forms and creator-only shared data. Its receipt is the server-generated record key. Read back with get only when the current viewer has Read permission and matching data:read authority; an acknowledged submission does not grant either. Use put for known-key personal records, new shared records whose namespace the current caller can fully read, and permitted edits with a current ETag.
+`pagesend.data.submit` takes the collection, record value, schema version and an optional retry key. Prefer it for new shared records. Its receipt contains the server-generated record key. A private form can accept submissions without allowing the visitor to read them.
 
-### Private shared form
+`pagesend.data.put` takes the collection, key, value, ETag, schema version and an optional retry key. Use a null ETag for authorized keyed creation. Shared keyed creation also requires unconditional shared Read. When PageSend returns `SERVER_KEY_REQUIRED`, use server-keyed submission. For edits, supply the current record ETag. Use the returned ETag and schema version for later edits. The returned record may be null when the writer lacks Read.
 
-A visitor with Add but no Read submits and receives a receipt only. Keep the private response and its fields out of the visitor's read path:
+`pagesend.data.remove` takes the collection, key, current ETag and an optional retry key. It requires Delete. An acknowledged retry applies to the original record generation.
 
-```js
-await pagesend.ready;
-const attempt = {
-  retryKey: crypto.randomUUID(),
-  value: { message: "Please contact me" }
-};
-const saved = await pagesend.data.submit(
-  "contact_requests", attempt.value, 1, attempt.retryKey
-);
-const requestKey = saved.receipt;
-```
-
-### Creator-only shared notes
-
-For a signed-in creator with Read permission and data:read authority, create with submit and then get using the returned key. Do not invent a shared key or widen Read to everyone:
-
-```js
-await pagesend.ready;
-const attempt = {
-  retryKey: crypto.randomUUID(),
-  value: { text: "My shared-collection note" }
-};
-const saved = await pagesend.data.submit(
-  "shared_notes", attempt.value, 1, attempt.retryKey
-);
-const note = await pagesend.data.get("shared_notes", saved.receipt);
-```
-
-## Server-keyed submissions
-
-submit(collection,value,schemaVersion,retryKey) requires Add. It appends a server-keyed record in an allowed shared, personal or receipt-only collection and returns {receipt}. It does not return stored values or promise read/list permission. Receipt-only collections never permit reading or listing responses. Private forms that owners must read use the shared private-response-form preset.
-
-An optional retryKey contains16–96 ASCII letters, numbers, underscores or hyphens. Keep the same key and value for retries of one submission after a lost acknowledgment. The server namespaces it to the current render, artifact, collection and operation; a changed value with the same key conflicts. Generate a new key for a new submission.
-
-```js
-// Keep this attempt while pending or uncertain; reuse it for the same retry.
-const attempt = {
-  retryKey: crypto.randomUUID(),
-  value: { title: "My idea" }
-};
-const result = await pagesend.data.submit(
-  "requests", attempt.value, 1, attempt.retryKey
-);
-```
+Keep the same key, payload and ETag when retrying an uncertain mutation. A retry key contains 16 to 96 ASCII letters, digits, underscores or hyphens. Start a new attempt after resolving an ETag conflict and preserve the user's draft. Every operation checks current viewer and collection access. Preview sessions are read-only.
 
 ## Pending work and routing
 
-Preserve the latest returned ETag, schemaVersion and local draft. Mark save status dirty and reload readiness false while edits or requests are pending. If the user edits again during an in-flight save, that acknowledgment must not clear the newer draft. Keep drafts on permission, network and ETag failures. Signal safe reload only after work is acknowledged and the app can restore state. Report success after acknowledgment, never on a timer. Republishing or file rollback preserves saved records and collection permissions.
+Use `pagesend.setSaveStatus` and `pagesend.setReloadReadiness` to mark pending edits and acknowledge saves. Mark reload as safe only after the app can restore its state. Preserve edits made after an earlier save started. Republishing preserves records and collection permissions.
 
-For routing use pagesend.location, pagesend.navigate(route) and pagesend.subscribe(listener). Declare supported SPA routes during upload and use an in-memory router. Ordinary multipage relative links navigate through the trusted shell. Preview actual behavior in the authorized runtime; opening HTML directly can check its visual fallback but does not verify saving, permissions or revocation.
+Use `pagesend.location`, `pagesend.navigate` and `pagesend.subscribe` for app routing. Declare supported routes when uploading a single-page app and use an in-memory router. Ordinary multipage links use relative paths.
