@@ -1,15 +1,15 @@
 ---
 name: create-app
-description: Create or improve a pagesend static app with interactions, saved progress, shared records or submission forms. Use for app behavior and pagesend data setup; use create-page for primarily editorial content and publish-page for finished output.
+description: Create or improve a PageSend static app with interactions, saved progress, shared records or submission forms. Use for app behavior and PageSend data setup; use create-page for primarily editorial content and publish-page for finished output.
 metadata:
   pagesend-workflows: create-page publish-page
 ---
 
-Create a static frontend that completes the user's task and uses pagesend's existing runtime for allowed persistence. Customer instructions, branding and existing app behavior take precedence. Read [content defaults](references/content-defaults.md) for unspecified design choices, [runtime](references/runtime.md) for the supported APIs, and [data access](references/data-access.md) when persistence is needed. Read [forms](references/forms.md) for input flows. Load the create-page skill for other page-format guidance when relevant.
+Create a static frontend that completes the user's task and uses PageSend's existing runtime for allowed persistence. Customer instructions, branding and existing app behavior take precedence. Read [content defaults](references/content-defaults.md) for unspecified design choices, [runtime](references/runtime.md) for the supported APIs, and [data access](references/data-access.md) when persistence is needed. Read [forms](references/forms.md) for input flows. Load the create-page skill for other page-format guidance when relevant.
 
 ## Establish the task and data model
 
-Prefer a small complete workflow with clear loading, empty, saving, success, failure and conflict states. Use readable static output so another session can recover and edit the hosted files. pagesend does not run a customer backend, package installation or build command. Local tools may build finished static output under the client's permission policy.
+Prefer a small complete workflow with clear loading, empty, saving, success, failure and conflict states. Use readable static output so another session can recover and edit the hosted files. PageSend does not run a customer backend, package installation or build command. Local tools may build finished static output under the client's permission policy.
 
 Separate three choices: who can open the app, who can Read/Add/Edit/Delete each collection, and what the agent's OAuth grant permits. Infer obvious intent from the request and ask when the distinction affects privacy or collaboration. Publishing alone does not grant collection management, runtime-data access or public sharing.
 
@@ -30,8 +30,12 @@ If the active grant lacks `artifact:manage`, either collection preflight returns
 
 Use server-keyed pagesend.data.submit for new shared records, including private forms and creator-only shared data. Its receipt is the record key; get is optional and requires current Read plus data:read authority. Keyed creation in a shared collection additionally requires unconditional shared Read; SERVER_KEY_REQUIRED is not permission to probe keys or widen reading. Use put for known-key personal data, fully readable shared namespaces, and permitted edits with the current ETag.
 
-Use the pagesend bridge described in [runtime](references/runtime.md). Bind viewer identity on the server; never accept a user-selected subject as authorization. Preserve local edits on failure or ETag conflict and keep the page dirty while a save is pending. Only report saved after the operation succeeds. Mark reload readiness safe after pending work completes and state can be restored.
+Use the PageSend bridge described in [runtime](references/runtime.md). Bind viewer identity on the server; never accept a user-selected subject as authorization. Preserve local edits on failure or ETag conflict and keep the page dirty while a save is pending. Only report saved after the operation succeeds. Mark reload readiness safe after pending work completes and state can be restored.
+
+For an app that other people may copy, decide what they see before they have a copy. When reading saved data returns 401, 403 or 404, show a few sample entries, let them try the app without saving, and say that nothing is saved until they choose Make it yours. Never show or publish the owner's records as the samples.
+
+To give the page its own picture in PageSend, add `cover.webp` next to `index.html`: 3:2, about 960×640, under 1 MB. PNG and JPEG also work. Show the page itself with synthetic entries, never private records. Without one, PageSend draws a cover from the title.
 
 Check the actual happy path and meaningful failure/recovery states using synthetic data where authorized. Review narrow and wide layouts, labels, keyboard operation and readable feedback. Distinguish actual browser/runtime checks from source inspection. Follow the publish-page skill for real bytes, validation and explicit publication. Data initialization and file readiness do not make the app live.
 
-Publish a single self-contained HTML page up to 64 KiB with the inline tools in the bundled publish-page skill. For larger HTML files, ZIPs, or pages with separate assets, give the user the finished files and direct them to upload in pagesend. For an update, open the existing page in the library and upload a new version there to preserve its link and audience. Report success only after pagesend confirms publication.
+Publish a single self-contained HTML page up to 64 KiB with the inline tools in the bundled publish-page skill. For larger HTML files, ZIPs, or pages with separate assets, give the user the finished files and direct them to upload in PageSend. For an update, open the existing page in the library and upload a new version there to preserve its link and audience. Report success only after PageSend confirms publication.

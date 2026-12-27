@@ -1,8 +1,8 @@
 # Third-party notices
 
-The pagesend content guidance was informed by the design-guidance approach in
+The PageSend content guidance was informed by the design-guidance approach in
 [Diagram Design](https://github.com/cathrynlavery/diagram-design), studied at
-commit f6db0decea96de66b901331a0f79a8d4b147ebae. The package contains pagesend's
+commit f6db0decea96de66b901331a0f79a8d4b147ebae. The package contains PageSend's
 lightweight, customer-overridable guidance; it does not bundle the upstream skill,
 templates, icons, scripts or fonts. The upstream notice is retained below.
 

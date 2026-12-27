@@ -1,10 +1,10 @@
 {
   "name": "pagesend",
-  "displayName": "pagesend",
-  "version": "0.4.9",
-  "description": "Publish reports, dashboards, and static apps to pagesend. Update them at the same link.",
+  "displayName": "PageSend",
+  "version": "0.5.2",
+  "description": "Publish reports, dashboards, and static apps to PageSend. Update them at the same link.",
   "author": {
-    "name": "pagesend",
+    "name": "PageSend",
     "url": "https://pagesend.to"
   },
   "homepage": "https://pagesend.to",
