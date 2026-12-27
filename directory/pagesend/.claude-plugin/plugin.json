@@ -10,7 +10,6 @@
   "homepage": "https://pagesend.to",
   "repository": "https://github.com/xjasonsong/pagesend-claude-plugin",
   "license": "LicenseRef-Proprietary",
-  "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://pagesend.to/terms#privacy",
   "keywords": [
     "publishing",
